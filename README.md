@@ -1,3 +1,4 @@
+HEAD
 # Lumena AI Studio VPN Platform
 
 面向订阅制 VPN 业务的 Next.js 管理平台原型，包含官网、用户中心、后台配置、订阅输出、Docker 部署和 Nginx 反代配置。
@@ -90,3 +91,6 @@ certbot/conf/live/portal.lumenaistudio.co/privkey.pem
 - 当前支付宝只保留配置位，还没有完整创建支付单和异步回调验签。
 - 当前节点订阅参数是演示生成，真实商用需要接入节点控制面板或保存真实 Reality/Hysteria2 密钥。
 - 当前数据用 JSON 本地持久化，后续建议迁移到 MySQL + Prisma。
+
+# Lumon-VPN
+467bbd218d16caa5862268d076fbbefb21224cf0
