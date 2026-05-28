@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  active
+  expired
+  banned
+  pending
+}
+
+enum UserRole {
+  user
+  admin
+  support
+}
+
+enum PlanType {
+  monthly
+  quarterly
+  semi_annual
+  yearly
+  dedicated_ip
+  limited_time
+}
+
+enum NodeProtocol {
+  vless_reality
+  hysteria2
+  tuic_reserved
+}
+
+enum NodeStatus {
+  online
+  maintenance
+  offline
+}
+
+enum OrderStatus {
+  pending
+  paid
+  expired
+  cancelled
+  refunded
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  refunded
+}
+
+enum DedicatedIpStatus {
+  available
+  locked
+  expired
+}
+
+enum TicketStatus {
+  open
+  pending
+  resolved
+  closed
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  passwordHash      String
+  nickname          String
+  role              UserRole       @default(user)
+  status            UserStatus     @default(pending)
+  planId            String?
+  expirationTime    DateTime?
+  trafficUsedBytes  BigInt         @default(0)
+  onlineIpLimit     Int            @default(0)
+  subscriptionToken String         @unique
+  emailVerifiedAt   DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  plan              Plan?          @relation(fields: [planId], references: [id])
+  orders            Order[]
+  subscriptions     Subscription[]
+  dedicatedIps      DedicatedIp[]
+  tickets           Ticket[]
+  logs              Log[]
+}
+
+model Plan {
+  id            String   @id @default(cuid())
+  name          String
+  type          PlanType
+  priceCny      Decimal  @db.Decimal(10, 2)
+  priceUsd      Decimal  @db.Decimal(10, 2)
+  durationDays  Int
+  trafficBytes  BigInt?
+  onlineIpLimit Int
+  nodeGroups    Json
+  speedLevel    String
+  netflix       Boolean  @default(false)
+  aiServices    Boolean  @default(true)
+  p2p           Boolean  @default(false)
+  visible       Boolean  @default(true)
+  sort          Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  users         User[]
+  orders        Order[]
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  userId              String
+  planId              String
+  amountCny           Decimal     @db.Decimal(10, 2)
+  method              String
+  status              OrderStatus @default(pending)
+  autoRenewalReserved Boolean     @default(false)
+  createdAt           DateTime    @default(now())
+  paidAt              DateTime?
+  user                User        @relation(fields: [userId], references: [id])
+  plan                Plan        @relation(fields: [planId], references: [id])
+  payments            Payment[]
+}
+
+model Node {
+  id           String       @id @default(cuid())
+  name         String
+  region       String
+  city         String
+  ipAddress    String
+  domain       String       @unique
+  protocol     NodeProtocol
+  port         Int
+  status       NodeStatus   @default(offline)
+  onlineUsers  Int          @default(0)
+  load         Int          @default(0)
+  nodeGroup    String
+  sort         Int          @default(0)
+  supportsAi   Boolean      @default(true)
+  supportsNf   Boolean      @default(false)
+  isDedicated  Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  dedicatedIps DedicatedIp[]
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  client    String
+  lastUsedAt DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model DedicatedIp {
+  id             String            @id @default(cuid())
+  nodeId         String
+  userId         String?
+  expirationTime DateTime?
+  status         DedicatedIpStatus @default(available)
+  region         String
+  ipAddress      String            @unique
+  priceCny       Decimal           @db.Decimal(10, 2)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  node           Node              @relation(fields: [nodeId], references: [id])
+  user           User?             @relation(fields: [userId], references: [id])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  orderId         String
+  provider        String
+  providerTradeNo String?
+  amountCny       Decimal       @db.Decimal(10, 2)
+  status          PaymentStatus @default(pending)
+  rawPayload      Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  order           Order         @relation(fields: [orderId], references: [id])
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  userId    String
+  subject   String
+  content   String       @db.Text
+  status    TicketStatus @default(open)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  user      User         @relation(fields: [userId], references: [id])
+}
+
+model Log {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String
+  message   String
+  ipAddress String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model SiteSetting {
+  id                    String   @id @default(cuid())
+  portalDomain          String
+  rootDomain            String
+  nodeDomainPattern     String
+  paymentMethod         String   @default("alipay")
+  adminUsername         String   @default("admin")
+  passwordRule          String
+  supportQq             String?
+  supportWechat         String?
+  supportWidgetProvider String?
+  supportWidgetScript   String?  @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}

@@ -1,0 +1,8 @@
+▲ Next.js 16.2.6 (Turbopack)
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 394ms
+
+○ Compiling /dashboard ...
+ GET /dashboard 200 in 3.8s (next.js: 3.5s, proxy.ts: 128ms, application-code: 236ms)
+ GET /admin 200 in 368ms (next.js: 260ms, proxy.ts: 5ms, application-code: 103ms)

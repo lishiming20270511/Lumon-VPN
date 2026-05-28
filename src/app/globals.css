@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+a {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+a:hover {
+  transform: translateY(-1px);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-700;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50;
+  }
+
+  .panel {
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70;
+  }
+
+  .page-header {
+    @apply flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5;
+  }
+
+  .eyebrow {
+    @apply w-fit rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase text-emerald-700;
+  }
+
+  .metric {
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70;
+  }
+
+  .metric.compact {
+    @apply bg-slate-50 p-4 shadow-none;
+  }
+
+  .node-row {
+    @apply grid grid-cols-[1fr_auto] gap-4 rounded-lg border border-slate-200 bg-white p-4;
+  }
+
+  .region-tile {
+    @apply rounded-xl border border-slate-200 bg-slate-50 p-4 text-center;
+  }
+
+  .plan-card {
+    @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/70;
+  }
+
+  .plan-card:nth-child(2) {
+    @apply border-emerald-300 shadow-emerald-100;
+  }
+
+  .status-ok {
+    @apply inline-flex items-center justify-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700;
+  }
+
+  .status-warn {
+    @apply inline-flex items-center justify-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700;
+  }
+
+  .step-index {
+    @apply inline-grid size-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-xs font-semibold text-white;
+  }
+
+  .form-field {
+    @apply grid gap-2 text-sm font-medium text-slate-600;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    @apply min-h-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100;
+  }
+
+  .form-field textarea {
+    @apply min-h-28 resize-y;
+  }
+
+  .data-table {
+    @apply w-full text-left text-sm;
+  }
+
+  .data-table thead {
+    @apply bg-slate-50 text-slate-500;
+  }
+
+  .data-table th {
+    @apply px-3 py-3 font-medium;
+  }
+
+  .data-table td {
+    @apply border-t border-slate-200 px-3 py-3 text-slate-600;
+  }
+}
