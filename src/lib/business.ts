@@ -1,6 +1,6 @@
 import { dedicatedIps, nodes, orders, plans, tickets, users } from "./data";
 import { readStore } from "./store";
-import type { Node, Plan, User } from "./types";
+import type { AppStore, Node, Plan, User } from "./types";
 
 export const gracePeriodDays = 30;
 
@@ -19,7 +19,11 @@ export function formatDate(value: string) {
 }
 
 export function getPlanById(planId: string) {
-  return plans.find((plan) => plan.id === planId);
+  return getPlanByIdFromPlans(planId, plans);
+}
+
+export function getPlanByIdFromPlans(planId: string, sourcePlans: Plan[]) {
+  return sourcePlans.find((plan) => plan.id === planId);
 }
 
 export function getUserByToken(token: string) {
@@ -27,7 +31,15 @@ export function getUserByToken(token: string) {
 }
 
 export function getAccessibleNodes(user: User): Node[] {
-  const plan = getPlanById(user.planId);
+  return getAccessibleNodesFromLists(user, plans, nodes);
+}
+
+export function getAccessibleNodesFromLists(
+  user: User,
+  sourcePlans: Plan[],
+  sourceNodes: Node[],
+): Node[] {
+  const plan = getPlanByIdFromPlans(user.planId, sourcePlans);
 
   if (!plan || user.status === "banned" || user.status === "pending") {
     return [];
@@ -37,10 +49,14 @@ export function getAccessibleNodes(user: User): Node[] {
     return [];
   }
 
-  return nodes
+  return sourceNodes
     .filter((node) => node.status === "online")
     .filter((node) => plan.nodeGroups.includes(node.nodeGroup))
     .sort((a, b) => a.sort - b.sort);
+}
+
+export function getAccessibleNodesFromStore(user: User, store: AppStore) {
+  return getAccessibleNodesFromLists(user, store.plans, store.nodes);
 }
 
 export function isUserInServiceWindow(user: User) {
@@ -55,7 +71,11 @@ export function isUserInServiceWindow(user: User) {
 }
 
 export function canAcceptNewConnection(user: User) {
-  const plan = getPlanById(user.planId);
+  return canAcceptNewConnectionWithPlans(user, plans);
+}
+
+export function canAcceptNewConnectionWithPlans(user: User, sourcePlans: Plan[]) {
+  const plan = getPlanByIdFromPlans(user.planId, sourcePlans);
 
   if (!plan || !isUserInServiceWindow(user)) {
     return {

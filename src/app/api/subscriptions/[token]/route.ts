@@ -1,7 +1,6 @@
 import {
-  getAccessibleNodes,
-  getPlanById,
-  getUserByToken,
+  getAccessibleNodesFromStore,
+  getPlanByIdFromPlans,
   isUserInServiceWindow,
 } from "@/lib/business";
 import { fail } from "@/lib/api";
@@ -9,6 +8,7 @@ import {
   buildClashProfile,
   buildShadowrocketSubscription,
 } from "@/lib/subscription";
+import { readStore } from "@/lib/store";
 
 type Params = {
   params: Promise<{
@@ -18,7 +18,8 @@ type Params = {
 
 export async function GET(request: Request, { params }: Params) {
   const { token } = await params;
-  const user = getUserByToken(token);
+  const store = await readStore();
+  const user = store.users.find((item) => item.subscriptionToken === token);
 
   if (!user) {
     return fail("订阅不存在或 Token 已重置", 404);
@@ -30,8 +31,8 @@ export async function GET(request: Request, { params }: Params) {
 
   const url = new URL(request.url);
   const client = url.searchParams.get("client") || "shadowrocket";
-  const plan = getPlanById(user.planId);
-  const accessibleNodes = getAccessibleNodes(user);
+  const plan = getPlanByIdFromPlans(user.planId, store.plans);
+  const accessibleNodes = getAccessibleNodesFromStore(user, store);
   const total = (plan?.trafficGb ?? 999999) * 1024 ** 3;
   const upload = Math.round(user.trafficUsedGb * 1024 ** 3);
   const expire = Math.floor(new Date(user.expirationTime).getTime() / 1000);

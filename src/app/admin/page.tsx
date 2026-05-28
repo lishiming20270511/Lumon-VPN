@@ -1,4 +1,8 @@
-import { formatDate, getAdminOverviewFromStore, getPlanById } from "@/lib/business";
+import {
+  formatDate,
+  getAdminOverviewFromStore,
+  getPlanByIdFromPlans,
+} from "@/lib/business";
 import Link from "next/link";
 import { AdminNodesForm } from "./AdminNodesForm";
 import { AdminPlansForm } from "./AdminPlansForm";
@@ -85,7 +89,7 @@ export default async function AdminPage() {
                         <p className="font-medium text-slate-900">{user.nickname}</p>
                         <p className="text-slate-500">{user.email}</p>
                       </td>
-                      <td>{getPlanById(user.planId)?.name}</td>
+                      <td>{getPlanByIdFromPlans(user.planId, overview.plans)?.name}</td>
                       <td>{userStatusText[user.status]}</td>
                       <td>{formatDate(user.expirationTime)}</td>
                       <td>{user.onlineIps.length}</td>

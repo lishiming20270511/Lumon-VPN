@@ -9,9 +9,17 @@ import {
   tickets,
   users,
 } from "./data";
-import type { AppStore, Node, Plan, SiteSettings } from "./types";
+import type { AppStore, Node, Order, Plan, SiteSettings } from "./types";
 
 const storePath = path.join(process.cwd(), "data", "store.json");
+
+function renewStoreExpiration(currentExpiration: string, durationDays: number) {
+  const now = Date.now();
+  const current = new Date(currentExpiration).getTime();
+  const base = Math.max(now, current);
+
+  return new Date(base + durationDays * 24 * 60 * 60 * 1000).toISOString();
+}
 
 export const defaultStore: AppStore = {
   plans,
@@ -91,4 +99,59 @@ export async function upsertNode(node: Node) {
   const nextStore = { ...store, nodes };
   await writeStore(nextStore);
   return node;
+}
+
+export async function createOrder(order: Order) {
+  const store = await readStore();
+  const nextStore = {
+    ...store,
+    orders: [order, ...store.orders],
+  };
+
+  await writeStore(nextStore);
+  return order;
+}
+
+export async function markOrderPaid(orderId: string, paidAt = new Date()) {
+  const store = await readStore();
+  const order = store.orders.find((item) => item.id === orderId);
+
+  if (!order) {
+    return null;
+  }
+
+  if (order.status === "paid") {
+    return order;
+  }
+
+  const plan = store.plans.find((item) => item.id === order.planId);
+  const users = store.users.map((user) => {
+    if (user.id !== order.userId || !plan) {
+      return user;
+    }
+
+    return {
+      ...user,
+      planId: plan.id,
+      expirationTime: renewStoreExpiration(user.expirationTime, plan.durationDays),
+      status: "active" as const,
+    };
+  });
+  const orders = store.orders.map((item) =>
+    item.id === orderId
+      ? {
+          ...item,
+          status: "paid" as const,
+          paidAt: paidAt.toISOString(),
+        }
+      : item,
+  );
+  const nextStore = {
+    ...store,
+    users,
+    orders,
+  };
+
+  await writeStore(nextStore);
+  return orders.find((item) => item.id === orderId) ?? null;
 }

@@ -1,11 +1,11 @@
 import {
-  canAcceptNewConnection,
+  canAcceptNewConnectionWithPlans,
   formatDate,
   formatTraffic,
-  getAccessibleNodes,
-  getPlanById,
+  getAccessibleNodesFromStore,
+  getPlanByIdFromPlans,
 } from "@/lib/business";
-import { users } from "@/lib/data";
+import { readStore } from "@/lib/store";
 import Link from "next/link";
 
 const setupSteps = [
@@ -23,11 +23,14 @@ const clientGuides = [
   ["macOS", "Clash Verge", "Profiles → New → Remote URL → 粘贴链接 → Update → Proxies 选择节点。"],
 ];
 
-export default function DashboardPage() {
-  const user = users[0];
-  const plan = getPlanById(user.planId);
-  const accessibleNodes = getAccessibleNodes(user);
-  const connection = canAcceptNewConnection(user);
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const store = await readStore();
+  const user = store.users[0];
+  const plan = getPlanByIdFromPlans(user.planId, store.plans);
+  const accessibleNodes = getAccessibleNodesFromStore(user, store);
+  const connection = canAcceptNewConnectionWithPlans(user, store.plans);
   const subscriptionUrl = `https://portal.lumenaistudio.co/api/subscriptions/${user.subscriptionToken}`;
   const trafficPercent = plan?.trafficGb
     ? Math.min(100, Math.round((user.trafficUsedGb / plan.trafficGb) * 100))

@@ -1,5 +1,5 @@
-import { formatTraffic, visiblePlans } from "@/lib/business";
-import { nodes } from "@/lib/data";
+import { formatTraffic, visiblePlansFromStore } from "@/lib/business";
+import { readStore } from "@/lib/store";
 import Link from "next/link";
 
 const stats = [
@@ -41,9 +41,12 @@ const clientGuides = [
   },
 ];
 
-export default function Home() {
-  const plans = visiblePlans();
-  const onlineNodes = nodes.filter((node) => node.status === "online");
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const store = await readStore();
+  const plans = await visiblePlansFromStore();
+  const onlineNodes = store.nodes.filter((node) => node.status === "online");
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">

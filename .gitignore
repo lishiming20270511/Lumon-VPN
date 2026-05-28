@@ -29,6 +29,12 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+dev-server*.log
+next-direct*.log
+
+# deployment artifacts
+lumena-deploy.tar.gz
+payment-application.html
 
 # env files (can opt-in for committing if needed)
 .env*
